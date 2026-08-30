@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>StreamPeek</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <img class="brand__logo" id="brand-logo" src="../assets/brand/logo-glass.png" alt="" />
+          <div>
+            <h1>StreamPeek</h1>
+            <p id="status-copy">Observando esta pestaña</p>
+          </div>
+        </div>
+        <div class="live-indicator" id="live-indicator" aria-label="Estado de detección">
+          <span></span>
+          <strong id="stream-count">0</strong>
+        </div>
+      </header>
+
+      <main id="content" aria-live="polite">
+        <section class="downloads-panel" id="downloads-panel" hidden>
+          <div class="panel-label"><span>DESCARGAS</span><strong id="active-download-count"></strong></div>
+          <div class="download-list" id="download-list"></div>
+        </section>
+        <div class="settings-view" id="settings-view" hidden>
+          <button class="settings-back" id="settings-back" type="button" aria-label="Volver" title="Volver">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.7 5.3-1.4-1.4L5.2 12l8.1 8.1 1.4-1.4L9 13h10v-2H9l5.7-5.7Z"/></svg>
+          </button>
+        <section class="settings-panel" id="settings-panel">
+          <div class="settings-heading"><div><span>AJUSTES</span><h2>Descargas</h2></div></div>
+          <div class="icon-setting">
+            <div><strong>Icono de StreamPeek</strong><p>Elige el estilo que prefieras para la barra del navegador.</p></div>
+            <div class="icon-options" role="radiogroup" aria-label="Icono de StreamPeek">
+              <button id="icon-glass" type="button" role="radio"><img src="../assets/brand/logo-glass.png" alt="" /><span>Cristal</span></button>
+              <button id="icon-graphite" type="button" role="radio"><img src="../assets/brand/logo-graphite.png" alt="" /><span>Grafito</span></button>
+            </div>
+          </div>
+          <div class="folder-setting">
+            <div class="folder-setting__heading"><strong>Carpeta de descarga</strong><span id="folder-status">Descargas</span></div>
+            <p>Guarda automáticamente en Descargas o en una subcarpeta dentro de ella.</p>
+            <div class="folder-control"><span>Descargas /</span><input id="download-subfolder" type="text" maxlength="80" placeholder="Sin subcarpeta" autocomplete="off" /><button id="folder-save" type="button">Guardar</button></div>
+            <button class="folder-reset" id="folder-reset" type="button">Usar Descargas</button>
+          </div>
+          <label class="setting-row">
+            <div><strong>Preguntar dónde guardar</strong><span>Chrome mostrará el selector de ubicación para cada archivo.</span></div>
+            <input id="ask-location" type="checkbox" /><i></i>
+          </label>
+          <p class="settings-note">Por seguridad, Chrome no permite seleccionar silenciosamente una carpeta absoluta fuera de Descargas. Activa esta opción para elegir cualquier ubicación al descargar.</p>
+        </section>
+        </div>
+        <section class="empty-state" id="empty-state">
+          <div class="radar" aria-hidden="true"><span></span></div>
+          <h2>Aún no vemos ningún vídeo</h2>
+          <p>Reproduce el contenido de la página y StreamPeek mostrará aquí sus fuentes disponibles.</p>
+          <div class="privacy-pill">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.6 2.9 8.8 7 10 4.1-1.2 7-5.4 7-10V6l-7-3Zm0 2.2L17 7v4c0 3.5-2 6.8-5 7.9-3-1.1-5-4.4-5-7.9V7l5-1.8Z"/></svg>
+            Todo ocurre en tu dispositivo
+          </div>
+        </section>
+
+        <section class="results" id="results" hidden>
+          <div class="section-heading">
+          <div><span>VÍDEOS DETECTADOS</span><h2 id="page-title">Vídeo</h2></div>
+            <button class="icon-button" id="clear-button" type="button" title="Limpiar resultados" aria-label="Limpiar resultados">
+              <svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2Zm-2 6h10l-1 11H8L7 9Z"/></svg>
+            </button>
+          </div>
+          <div class="stream-list" id="stream-list"></div>
+          <div class="secondary-sources" id="secondary-sources" hidden>
+            <button id="secondary-toggle" type="button"><span id="secondary-count">0</span> fuentes auxiliares <b>Mostrar</b></button>
+            <div class="stream-list stream-list--secondary" id="secondary-list" hidden></div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span><i></i> Detección local</span>
+        <button id="settings-button" type="button">Ajustes</button>
+      </footer>
+    </div>
+    <template id="stream-template">
+      <article class="stream-card">
+        <div class="stream-card__accent"></div>
+        <div class="stream-card__header">
+          <div class="format-icon"><svg viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></svg></div>
+          <div class="stream-meta"><div class="stream-title-row"><h3></h3><span class="format-tag"></span></div><p class="stream-url"></p></div>
+          <button class="details-button" type="button" aria-label="Mostrar detalles"><span></span><span></span><span></span></button>
+        </div>
+        <div class="quality-list"></div>
+        <div class="stream-card__actions">
+          <button class="primary-action download-button" type="button"><svg viewBox="0 0 24 24"><path d="M11 4h2v9l3.5-3.5 1.4 1.4-5.9 5.9-5.9-5.9 1.4-1.4L11 13V4ZM5 18h14v2H5v-2Z"/></svg><span>Descargar</span></button>
+          <button class="compact-action copy-button" type="button" title="Copiar URL"><svg viewBox="0 0 24 24"><path d="M8 7V4h12v12h-3v4H4V7h4Zm2 0h7v7h1V6h-8v1Zm5 2H6v9h9V9Z"/></svg><span>Copiar</span></button>
+          <button class="compact-action open-button" type="button" title="Abrir URL"><svg viewBox="0 0 24 24"><path d="M14 4h6v6h-2V7.4l-7.3 7.3-1.4-1.4L16.6 6H14V4ZM5 6h6v2H7v9h9v-4h2v6H5V6Z"/></svg></button>
+        </div>
+        <div class="technical-details" hidden></div>
+      </article>
+    </template>
+    <template id="download-template">
+      <article class="download-item">
+        <div class="download-item__top"><div><h3></h3><p></p></div><strong class="download-percent">0%</strong></div>
+        <div class="download-progress"><i></i></div>
+        <div class="download-item__bottom"><span class="download-status"></span><div class="download-controls"><button class="download-pause" type="button">Pausar</button><button class="download-remove" type="button">Eliminar</button></div></div>
+      </article>
+    </template>
+    <script src="index.js"></script>
+  </body>
+</html>

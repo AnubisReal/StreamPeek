@@ -1,0 +1,28 @@
+{
+  "manifest_version": 2,
+  "name": "StreamPeek",
+  "description": "Detecta y organiza los streams multimedia de la pestaña actual.",
+  "version": "0.1.0",
+  "permissions": ["storage", "tabs", "webRequest", "downloads", "http://*/*", "https://*/*"],
+  "background": { "scripts": ["background/index.js"], "persistent": true },
+  "browser_action": {
+    "default_title": "StreamPeek",
+    "default_popup": "popup/index.html",
+    "default_icon": "assets/brand/logo.png"
+  },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["content/index.js"],
+    "run_at": "document_start",
+    "all_frames": true
+  }],
+  "icons": {
+    "48": "assets/brand/logo.png",
+    "96": "assets/brand/logo.png",
+    "128": "assets/brand/logo.png",
+    "256": "assets/brand/logo.png"
+  },
+  "browser_specific_settings": {
+    "safari": { "strict_min_version": "17.0" }
+  }
+}

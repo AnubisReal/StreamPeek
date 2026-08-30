@@ -1,0 +1,31 @@
+{
+  "name": "streampeek",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Open-source browser extension for detecting media streams.",
+  "license": "MIT",
+  "author": "AnubisReal",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node scripts/build.mjs chrome",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:safari": "node scripts/build.mjs safari",
+    "dev": "node scripts/build.mjs chrome --watch",
+    "check:version": "node scripts/check-version.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.1.1",
+    "esbuild": "^0.25.0",
+    "jsdom": "^29.1.1",
+    "typescript": "^5.9.0",
+    "vitest": "^3.2.0"
+  },
+  "dependencies": {
+    "@libav.js/types": "^6.10.9",
+    "@libav.js/variant-webcodecs": "^6.10.9",
+    "mux.js": "^7.1.0"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "StreamPeek",
+  "description": "Detecta y organiza los streams multimedia de la pestaña actual.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "permissions": ["storage", "tabs", "webRequest", "downloads", "offscreen", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" },
+  "background": { "service_worker": "background/index.js" },
+  "action": {
+    "default_title": "StreamPeek",
+    "default_popup": "popup/index.html",
+    "default_icon": {
+      "16": "assets/brand/icons/glass-16.png",
+      "32": "assets/brand/icons/glass-32.png",
+      "48": "assets/brand/icons/glass-48.png",
+      "128": "assets/brand/icons/glass-128.png"
+    }
+  },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["content/index.js"],
+    "run_at": "document_start",
+    "all_frames": true
+  }],
+  "icons": {
+    "16": "assets/brand/icons/glass-16.png",
+    "32": "assets/brand/icons/glass-32.png",
+    "48": "assets/brand/icons/glass-48.png",
+    "128": "assets/brand/icons/glass-128.png"
+  }
+}

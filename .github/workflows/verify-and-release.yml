@@ -1,0 +1,84 @@
+name: Verify and release
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: streampeek-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      is_new: ${{ steps.version.outputs.is_new }}
+      libav_version: ${{ steps.version.outputs.libav_version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check:version
+      - run: npm run typecheck
+      - run: npm test
+      - id: version
+        name: Detect version
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          LIBAV_VERSION=$(node -p "require('./node_modules/@libav.js/variant-webcodecs/package.json').version")
+          TAG="v${VERSION}"
+          if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then IS_NEW=false; else IS_NEW=true; fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "is_new=${IS_NEW}" >> "$GITHUB_OUTPUT"
+          echo "libav_version=${LIBAV_VERSION}" >> "$GITHUB_OUTPUT"
+
+  package:
+    needs: verify
+    if: github.event_name == 'push' && needs.verify.outputs.is_new == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:chrome
+      - run: npm run build:safari
+      - name: Prepare packages
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          LIBAV_VERSION: ${{ needs.verify.outputs.libav_version }}
+        run: |
+          mkdir -p release
+          (cd dist/chrome && zip -qr "../../release/streampeek-chrome-v${VERSION}.zip" .)
+          (cd dist/safari && zip -qr "../../release/streampeek-safari-preview-v${VERSION}.zip" .)
+          npm pack "libav.js@${LIBAV_VERSION}" --pack-destination release
+          (cd release && sha256sum * > SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: streampeek-${{ needs.verify.outputs.version }}
+          path: release/*
+          if-no-files-found: error
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.verify.outputs.tag }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: gh release create "$TAG" release/* --target "$GITHUB_SHA" --title "StreamPeek ${VERSION}" --generate-notes
