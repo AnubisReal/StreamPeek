@@ -21,7 +21,7 @@
     "esbuild": "^0.25.0",
     "jsdom": "^29.1.1",
     "typescript": "^5.9.0",
-    "vitest": "^3.2.0"
+    "vitest": "^4.1.11"
   },
   "dependencies": {
     "@libav.js/types": "^6.10.9",
