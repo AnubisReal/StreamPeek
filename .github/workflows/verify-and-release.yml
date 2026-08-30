@@ -71,7 +71,7 @@ jobs:
           (cd dist/safari && zip -qr "../../release/streampeek-safari-preview-v${VERSION}.zip" .)
           npm pack "libav.js@${LIBAV_VERSION}" --pack-destination release
           (cd release && sha256sum * > SHA256SUMS.txt)
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: streampeek-${{ needs.verify.outputs.version }}
           path: release/*
